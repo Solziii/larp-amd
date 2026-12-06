@@ -1,6 +1,6 @@
 # Larp - Content Additions Override Build
 
-This fork is based on [gamingwithhomie/larp](https://github.com/gamingwithhomie/larp).
+This fork is based on [gamingwithhomie/larp](https://github.com/gamingwithhomie/larp). And credit to [aaddrruuss/larp-launcher](https://github.com/aaddrruuss/larp-launcher) for the larp launcher that allows overrides.
 
 ## Changes in this fork
 
