@@ -448,4 +448,9 @@ mod tests {
         assert!(!durable_is_owned(Some("unlisted"), Some(ALLOWLIST)));
         assert!(!durable_is_owned(Some("9pn4llbr8rch"), Some(ALLOWLIST)));
     }
+
+    #[test]
+    fn durable_license_allowlist_trims_token_whitespace() {
+        assert!(durable_is_owned(Some("ID2"), Some("ID1, ID2")));
+    }
 }
