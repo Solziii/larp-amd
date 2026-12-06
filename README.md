@@ -117,6 +117,10 @@ cargo build --release -p larp
 
 ## Credits & License
 
+- **[LARP AMD 4.3 test build](https://github.com/iceboerg00/larp-amd/tree/strides-keep)** by Iceboerg and contributors; this fork's tested AMD package is based on `v2026.12.06-amd-4.3-test1`.
+- **[gamingwithhomie/larp](https://github.com/gamingwithhomie/larp)** by gamingwithhomie and contributors for the upstream LARP project.
+- **[LARP Launcher](https://github.com/aaddrruuss/larp-launcher)** by Aaddrruuss, based on **[ReVIctory](https://github.com/ReTerryDavis/ReVIctory)** by ReTerryDavis; the launcher is distributed alongside the Windows release package.
+- The opt-in exact-ID XStore durable-license allowlist (`LARP_XSTORE_LOCAL_DURABLE_IDS`) is a fork-specific contribution by Solziii.
 - **[VIctory](https://github.com/Marvisak/VIctory)** by Marvisak and contributors (`GPL-3.0-or-later`).
 - **[Darner](https://github.com/tyr0nsur/Darner)** and contributors (`GPL-3.0-or-later`) for DualSense HID, button prompts, `nv-profile`, HDR10, exposure, AMD `amdxc64` fixes, and Z-ROX controller hold.
 - **[XCL](https://github.com/ivall/xcl)** by ivall and contributors (`GPL-2.0-only`) as behavioral reference.
