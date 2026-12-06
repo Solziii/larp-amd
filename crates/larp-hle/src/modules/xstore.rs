@@ -64,6 +64,14 @@ static FAILED: u8 = 0;
 static QUERY_CALL: u8 = 0;
 static LICENSE_CALL: u8 = 0;
 static GAME_LICENSE: u8 = 0;
+fn local_durable_license_valid(store_id: Option<&str>, allowlist: Option<&str>) -> bool {
+    let Some(store_id) = store_id else {
+        return false;
+    };
+    allowlist
+        .filter(|ids| !ids.is_empty())
+        .is_some_and(|ids| ids.split(',').any(|id| id == store_id))
+}
 
 fn offline(block: *mut AsyncBlock, what: &str) -> HRESULT {
     tracing::debug!(what, "store call: offline");
@@ -141,18 +149,22 @@ extern "system" fn license_for_package_async(
     let ours = text(package).is_some_and(|p| p == xpackage::identifier());
     license_for(ours, block)
 }
-/// The user owns no durables: their licences are not valid.
+/// Only Store IDs in the explicit local-durable allowlist have valid licences.
 extern "system" fn license_for_durables_async(
     _: This,
     _: Handle,
     store_id: *const c_char,
     block: *mut AsyncBlock,
 ) -> HRESULT {
+    let store_id = text(store_id);
+    let allowlist = std::env::var("LARP_XSTORE_LOCAL_DURABLE_IDS").ok();
+    let owned = local_durable_license_valid(store_id.as_deref(), allowlist.as_deref());
     tracing::debug!(
-        store_id = text(store_id).unwrap_or_default(),
-        "store: durable not owned"
+        store_id = store_id.unwrap_or_default(),
+        owned,
+        "store: durable licence checked"
     );
-    license_for(false, block)
+    license_for(owned, block)
 }
 extern "system" fn license_result(_: This, block: *mut AsyncBlock, out: *mut Handle) -> HRESULT {
     xasync::result(block, (&raw const LICENSE_CALL).cast(), out)
@@ -410,3 +422,26 @@ static VTABLE: Methods<76> = Methods([
     missing::<74> as *const (),              // 0x250
     product_page_ui_async as *const (),      // 0x258
 ]);
+#[cfg(test)]
+mod tests {
+    use super::local_durable_license_valid;
+
+    #[test]
+    fn local_durable_allowlist_requires_exact_membership() {
+        assert!(!local_durable_license_valid(Some("9PN4LLBR8RCH"), None));
+        assert!(!local_durable_license_valid(Some("9PN4LLBR8RCH"), Some("")));
+        assert!(!local_durable_license_valid(
+            Some("9PN4LLBR8RCH"),
+            Some("9PLVSSH8849X")
+        ));
+        let allowlist = Some("9PN4LLBR8RCH,9PLVSSH8849X");
+        assert!(local_durable_license_valid(Some("9PN4LLBR8RCH"), allowlist));
+        assert!(local_durable_license_valid(Some("9PLVSSH8849X"), allowlist));
+        assert!(!local_durable_license_valid(Some("9NOTLISTED"), allowlist));
+        assert!(!local_durable_license_valid(
+            Some("9pn4llbr8rch"),
+            allowlist
+        ));
+        assert!(!local_durable_license_valid(None, allowlist));
+    }
+}
