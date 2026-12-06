@@ -19,6 +19,10 @@
 
 Set these in `Larp\bin\launch.ps1` (or in your shell before running `larp.exe run`):
 
+### Store licensing
+| Variable | Values | Default | Description |
+|---|---|---|---|
+| `LARP_XSTORE_LOCAL_DURABLE_IDS` | Comma-separated Store IDs | unset (none) | Opts in to valid XStore durable licences only for exact IDs in the list. For these free DLCs, set `9PN4LLBR8RCH,9PLVSSH8849X`; unset or empty means all durable licences are invalid. |
 ### Input, Mouse & DualSense
 | Variable | Values | Default | Description |
 |---|---|---|---|
