@@ -71,7 +71,7 @@ fn local_durable_license_valid(store_id: Option<&str>, allowlist: Option<&str>) 
     };
     allowlist
         .filter(|ids| !ids.is_empty())
-        .is_some_and(|ids| ids.split(',').any(|id| id == store_id))
+        .is_some_and(|ids| ids.split(',').any(|id| id.trim() == store_id))
 }
 
 fn offline(block: *mut AsyncBlock, what: &str) -> HRESULT {
@@ -439,6 +439,10 @@ mod tests {
         let allowlist = Some("9PN4LLBR8RCH,9PLVSSH8849X");
         assert!(local_durable_license_valid(Some("9PN4LLBR8RCH"), allowlist));
         assert!(local_durable_license_valid(Some("9PLVSSH8849X"), allowlist));
+        assert!(local_durable_license_valid(
+            Some("9PN4LLBR8RCH"),
+            Some(" 9PN4LLBR8RCH, 9PLVSSH8849X ")
+        ));
         assert!(!local_durable_license_valid(Some("9NOTLISTED"), allowlist));
         assert!(!local_durable_license_valid(
             Some("9pn4llbr8rch"),
