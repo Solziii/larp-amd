@@ -9,7 +9,7 @@ use std::ffi::{c_char, c_void};
 
 use super::xasync::{self, AsyncBlock, E_ILLEGAL_METHOD_CALL};
 use super::xgameruntime::{
-    Guid, HRESULT, Interface, Methods, Object, S_OK, add_ref, missing, put, put_string, text, token,
+    add_ref, missing, put, put_string, text, token, Guid, Interface, Methods, Object, HRESULT, S_OK,
 };
 use super::xpackage;
 use crate::runtime;
@@ -70,7 +70,7 @@ fn durable_is_allowed(store_id: Option<&str>, allowlist: Option<&str>) -> bool {
         return false;
     };
     allowlist.is_some_and(|ids| {
-        !ids.is_empty() && ids.split(',').any(|allowed| allowed == store_id)
+        !ids.is_empty() && ids.split(',').any(|allowed| allowed.trim() == store_id)
     })
 }
 
@@ -440,6 +440,7 @@ mod tests {
         assert!(!durable_is_allowed(Some("9PN4LLBR8RCH"), Some("")));
         assert!(durable_is_allowed(Some("9PN4LLBR8RCH"), Some(ALLOWLIST)));
         assert!(durable_is_allowed(Some("9PLVSSH8849X"), Some(ALLOWLIST)));
+        assert!(durable_is_allowed(Some("ID2"), Some("ID1, ID2")));
         assert!(!durable_is_allowed(Some("unlisted"), Some(ALLOWLIST)));
         assert!(!durable_is_allowed(Some("9pn4llbr8rch"), Some(ALLOWLIST)));
         assert!(!durable_is_allowed(None, Some(ALLOWLIST)));
